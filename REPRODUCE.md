@@ -1,6 +1,6 @@
 # Reproducing QUEST-WSI-JSD
 
-Run commands from the repository root. For the main system, use `quest`. It combines threshold selection with edge correction and uses Qwen3.5-9B in reasoning mode.
+Run commands from the repository root. For the main system, use `quest`. It combines threshold selection with edge correction and uses Qwen3.5-9B in reasoning mode. For the [earlier CC+JSD papers](#earlier-ccjsd-papers), install the environment in step 2 and go directly to the section below.
 
 ## 1. Check the paper tables without inference
 
@@ -124,3 +124,32 @@ done
 ```
 
 For the held-out agreement estimates in Table 3, run `mkdir -p runs` followed by `CEIL_OUT=runs/ceiling python _ceiling_nonru.py`. Compare `runs/ceiling_by_bench.tsv` with [the reference summary](results/ceiling_nonru_by_bench.tsv). The procedure uses 12 splits at each of three training densities. [Per-benchmark cost estimates](results/p16-cost.tsv) give the token and time breakdown for Qwen.
+
+## Earlier CC+JSD papers
+
+Both experiments run on ten benchmarks without Qwen or vLLM. Each command prints per-benchmark Spearman scores and two means, one for the seven JSD benchmarks and one for the three Russian COMPARE benchmarks.
+
+### Automatic Systems with Word Sense Induction for Lexical Semantic Change Detection
+
+Use [GlossReader](src/conf/vectorizer/cpu/glm.yaml) with the [glm2 configuration](src/conf/clusterer/correlation_clustering_glm2.yaml).
+
+```bash
+bash prepare.sh all
+python reproduce.py cc-jsd glossreader
+```
+
+Table 2 reports **0.74 JSD** and **0.72 COMPARE**. The [saved GlossReader rerun](results/baseline.tsv) with the current data preparation and fixed clustering seeds gives 0.752 and 0.743. The exact original run is unavailable.
+
+### Selecting and Controlling Sense Granularity for Lexical Semantic Change Detection
+
+Use [DeepMistake](src/conf/vectorizer/dm_enrues.yaml) with the [dm2 configuration](src/conf/clusterer/correlation_clustering_dm2.yaml). The setup command prepares all ten datasets, installs DeepMistake and downloads the [multilingual checkpoint](https://zenodo.org/records/6562280). The default configuration uses CUDA. On a compatible NVIDIA system, replace the CPU build from step 2 as shown below.
+
+```bash
+python -m pip install --upgrade torch==2.7.0+cu128 --index-url https://download.pytorch.org/whl/cu128
+bash prepare.sh deepmistake
+python reproduce.py cc-jsd deepmistake
+```
+
+Table 1 reports **0.79 JSD** and **0.75 COMPARE**. The English and German scores are 0.81 and 0.91. These are comparison targets from the paper. The original DeepMistake predictions are unavailable.
+
+Both commands save new TSVs in `runs/full/<system>/`. Append `--report-only` to print the means again without rerunning the models.

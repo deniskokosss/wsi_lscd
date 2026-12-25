@@ -2,8 +2,8 @@
 # Run from the repository root with the evaluation environment active.
 set -euo pipefail
 case "${1:-all}" in
-    en|all|data) mode="${1:-all}" ;;
-    *) echo "Usage: bash prepare.sh [en|all|data]" >&2; exit 2 ;;
+    en|all|data|deepmistake) mode="${1:-all}" ;;
+    *) echo "Usage: bash prepare.sh [en|all|data|deepmistake]" >&2; exit 2 ;;
 esac
 mkdir -p downloads ckpt
 fetch() {
@@ -50,7 +50,18 @@ if [[ $mode != en ]]; then
     copy_data downloads/norwegian/subset2 dwug_no23
     python _prep_no.py
 fi
-if [[ $mode != data ]]; then
+if [[ $mode == deepmistake ]]; then
+    checkout deepmistake nvanva/deepmistake 6b9bd7ba41b278270539e6236a2a3195b37ffdcc
+    python -m pip install ./downloads/deepmistake
+    if [[ ! -d ckpt/dm_enrues ]]; then
+        fetch "https://zenodo.org/records/6562280/files/WIC+RSS+DWUG+XLWSD.zip?download=1" downloads/dm.zip
+        tmp=$(mktemp -d downloads/dm.XXXXXX)
+        python -m zipfile -e downloads/dm.zip "$tmp"
+        test -f "$tmp/WIC+RSS+DWUG+XLWSD/local_config.json"
+        test -f "$tmp/WIC+RSS+DWUG+XLWSD/pytorch_model.bin"
+        mv "$tmp/WIC+RSS+DWUG+XLWSD" ckpt/dm_enrues
+    fi
+elif [[ $mode != data ]]; then
     fetch "https://zenodo.org/records/10829956/files/best_model.ckpt?download=1" ckpt/glm_semcor.ckpt
     echo "aee7475154a607866ea5ab7317a30a9daad752776d07e5a1317262c502ba844a  ckpt/glm_semcor.ckpt" | sha256sum -c -
     python -m nltk.downloader -q punkt

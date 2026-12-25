@@ -8,6 +8,17 @@ from reproduce import BENCHES, REFERENCE, SYSTEMS, TASKS, command, scores
 
 
 class ReproductionTests(unittest.TestCase):
+    def test_cc_jsd_configs(self):
+        args = Namespace(vectorizer=None, words=None, seed=0)
+        for system, vector, cluster in (("glossreader", "glm", "glm2"),
+                                        ("deepmistake", "dm_enrues", "dm2")):
+            cmd = command(system, "en12", "test.tsv", args)
+            self.assertNotIn("--wic_llm_cfg", cmd)
+            for flag, stem in (("-vc", vector), ("-cc", "correlation_clustering_" + cluster)):
+                config = Path(cmd[cmd.index(flag) + 1])
+                self.assertEqual(config.stem, stem)
+                self.assertTrue(config.is_file())
+
     def test_tables(self):
         expected = {
             "baseline": (0.801, 0.417, 0.749),

@@ -1,0 +1,6 @@
+_target_: vectorizer.dm_vectorizer.DMVectorizer
+ckpt_path: 'ckpt/dm_enrues'
+batch_size: 16
+device: 'cuda'
+cache_dir: "cache/dm_cache"
+force_recompute: true

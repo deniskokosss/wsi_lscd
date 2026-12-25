@@ -23,7 +23,11 @@ def command(system, bench, output, args):
     vectorizer = args.vectorizer or str(CONFIG / "vectorizer/cpu/glm.yaml")
     if args.words:
         cmd += ["--words", args.words]
-    if system == "baseline":
+    if system == "deepmistake":
+        cmd += ["-vc", str(CONFIG / "vectorizer/dm_enrues.yaml"),
+                "-cc", str(CONFIG / "clusterer/correlation_clustering_dm2.yaml"),
+                "--metric", "precomputed"]
+    elif system in ("baseline", "glossreader"):
         cmd += ["-vc", vectorizer, "-cc", str(CONFIG / "clusterer/correlation_clustering_glm2.yaml"),
                 "--metric", "vectorizer.glm_vectorizer.norm_l1"]
         if args.seed:
@@ -132,6 +136,21 @@ def run(args):
             print(f"Wrote {target}")
 
 
+def cc_jsd(args):
+    if not args.report_only:
+        run(args)
+    if args.dry_run:
+        return
+    for label, benches in (("JSD", BENCHES[:7]), ("COMPARE", BENCHES[7:])):
+        values = []
+        for bench in benches:
+            path = Path("runs/full") / args.system / f"{bench}.tsv"
+            value = scores(path)[bench, TASKS[2]]
+            values.append(value)
+            print(f"{bench}  {value:.3f}")
+        print(f"{label} mean  {statistics.mean(values):.3f}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(required=True)
@@ -141,6 +160,12 @@ def main():
     view.add_argument("--bench", nargs="+", choices=BENCHES)
     view.set_defaults(func=report)
     subs.add_parser("seeds", help="summarize the five saved runs").set_defaults(func=seeds)
+    cc = subs.add_parser("cc-jsd", help="run an earlier CC+JSD system and report both means")
+    cc.add_argument("system", choices=("glossreader", "deepmistake"))
+    mode = cc.add_mutually_exclusive_group()
+    mode.add_argument("--dry-run", action="store_true")
+    mode.add_argument("--report-only", action="store_true")
+    cc.set_defaults(func=cc_jsd, seed=0, bench=None, words=None, vectorizer=None)
     job = subs.add_parser("run", help="run a system, defaulting to all ten benchmarks")
     job.add_argument("system", choices=(*SYSTEMS, "all"))
     job.add_argument("--bench", nargs="+", choices=BENCHES)

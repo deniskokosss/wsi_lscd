@@ -116,6 +116,8 @@ restored/
 .venv*/
 .env
 scores/
+cache/
+dm_testwug/
 runs/
 *.log
 *.dill
