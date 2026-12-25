@@ -1,0 +1,29 @@
+_target_: summer_wsi_eval.WiCLLMAdapter
+prompt: 'How close are the meanings of word with the lemma ''{target}'' in the following
+  sentences? Rate on a score of 0 (Completely unrelated meanings) to 10 (Identical
+  meanings). Answer with a single number.
+
+  Sentence 1: {sent1}
+
+  Sentence 2: {sent2}'
+model: Qwen/Qwen3.5-9B
+api_base: http://127.0.0.1:8000/v1
+api_key: ''
+disable_reasoning: false
+max_tokens: 8192
+batch_size: 16
+vectorizer_cfg_path: src/conf/vectorizer/glm.yaml
+clusterer_cfg_path: src/conf/clusterer/correlation_clustering_glm2.yaml
+glm_metric: vectorizer.glm_vectorizer.norm_l1
+# Ablation arm "edges-only" (Approach 2 in isolation): no threshold search,
+# the whole budget of 100 goes to boundary-ranked edge substitution at theta0
+# plus the re-vote reserve, exactly as in Phase B of the frozen method.
+# Binarization cut: 5.5 for en/zh/no, override with --wic_llm_set
+# cc_threshold=7.5 for de/sv/es/ru.
+cc_threshold: 5.5
+exploration_coverage: 0.3
+max_llm_calls_per_word: 100
+threshold_search: null
+edge_votes:
+  reserve_frac: 0.33
+  uncertain_band: 1.5

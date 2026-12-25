@@ -1,0 +1,7 @@
+clusterer:
+  _target_: clustering.CorrelationClustering
+  s: 9
+  max_attempts: 500
+  max_iters: 10000
+  threshold: 0.259
+  # threshold: [-0.1880435, 0.08174479, 0.17784507, 0.25907855, 0.33477897, 0.40692728, 0.47600417, 0.54267681, 0.60433665, 0.66808693, 1.0]

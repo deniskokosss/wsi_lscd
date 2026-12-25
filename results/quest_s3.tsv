@@ -1,0 +1,6 @@
+benchmark	model	layer	task	score	rows
+dwug_ru23	q35_b100_g20_bayes_rv_cc75	wic_llm_cc7.5_cov0.3_b100_tsbayes3x20_g4_rv33b1.5_s3	wsi-human_rand_score@2.5	0.834	3305
+dwug_ru23	q35_b100_g20_bayes_rv_cc75	wic_llm_cc7.5_cov0.3_b100_tsbayes3x20_g4_rv33b1.5_s3	lsc_gc_jsd	-0.841	3305
+dwug_en12	q35_b100_g20_bayes_rv_cc55	wic_llm_cc5.5_cov0.3_b100_tsbayes3x20_g4_rv33b1.5_s3	wsi-human_rand_score@2.5	0.826	28515
+dwug_en12	q35_b100_g20_bayes_rv_cc55	wic_llm_cc5.5_cov0.3_b100_tsbayes3x20_g4_rv33b1.5_s3	wsi-adjusted_rand_score	0.372	28515
+dwug_en12	q35_b100_g20_bayes_rv_cc55	wic_llm_cc5.5_cov0.3_b100_tsbayes3x20_g4_rv33b1.5_s3	lsc_gc_jsd	0.894	28515

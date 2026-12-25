@@ -1,0 +1,6 @@
+benchmark	model	layer	task	score	rows
+dwug_en12	glm	norm_l1@correlation_clustering_glm2	wsi-human_rand_score@2.5	0.79	28515
+dwug_en12	glm	norm_l1@correlation_clustering_glm2	wsi-adjusted_rand_score	0.275	28515
+dwug_en12	glm	norm_l1@correlation_clustering_glm2	lsc_gc_jsd	0.893	28515
+dwug_ru23	glm	norm_l1@correlation_clustering_glm2	wsi-human_rand_score@2.5	0.816	3305
+dwug_ru23	glm	norm_l1@correlation_clustering_glm2	lsc_gc_jsd	-0.765	3305

@@ -1,0 +1,40 @@
+_target_: summer_wsi_eval.WiCLLMAdapter
+prompt: 'How close are the meanings of word with the lemma ''{target}'' in the following
+  sentences? Rate on a score of 0 (Completely unrelated meanings) to 10 (Identical
+  meanings). Answer with a single number.
+
+  Sentence 1: {sent1}
+
+  Sentence 2: {sent2}'
+model: Qwen/Qwen3.5-9B
+api_base: http://127.0.0.1:8000/v1
+api_key: ''
+disable_reasoning: false
+max_tokens: 8192
+batch_size: 16
+vectorizer_cfg_path: src/conf/vectorizer/glm.yaml
+clusterer_cfg_path: src/conf/clusterer/correlation_clustering_glm2.yaml
+glm_metric: vectorizer.glm_vectorizer.norm_l1
+# Ablation arm "theta-only" (Approach 1 in isolation): Bayesian per-word
+# threshold search as in the frozen method, but its answers are NOT
+# substituted into the matrix and no edge queries are made; the pure GLM
+# matrix is clustered at theta_w. 100 % cache hits after a frozen-method run.
+# Binarization cut: 5.5 for en/zh/no, override with --wic_llm_set
+# cc_threshold=7.5 for de/sv/es/ru (transferred CoMeDi 2|3 boundary).
+cc_threshold: 5.5
+exploration_coverage: 0.3
+max_llm_calls_per_word: 100
+threshold_search:
+  mode: bayes
+  batch_size: 20
+  gate_min_diff: 4
+  max_batches: 3
+  tau_grid: [0.05, 0.10, 0.15, 0.25, 0.50]
+  grid_lo: 0.15
+  grid_hi: 0.43
+  grid_n: 57
+  prior_sigma: 0.06
+  ci_mass: 0.9
+  ci_stop_width: 0.05
+phase_b: false
+inject_search_answers: false

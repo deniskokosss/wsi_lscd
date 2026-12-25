@@ -1,0 +1,9 @@
+_target_: vectorizer.GLMVectorizer
+# CPU variant of ../glm.yaml (same stem so results file under model "glm"):
+# lets GLM-only baselines run alongside the GPU LLM sweep without
+# competing for VRAM.
+encoder_name: xlm-roberta-large
+encoder_weights_path: ckpt/glm_semcor.ckpt
+device: cpu
+max_context_words_count:
+target_window_size: 512

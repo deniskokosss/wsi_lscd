@@ -1,0 +1,6 @@
+_target_: vectorizer.GLMVectorizer
+encoder_name: xlm-roberta-large
+encoder_weights_path: ckpt/glm_semcor.ckpt
+device: cuda
+max_context_words_count:
+target_window_size: 512
